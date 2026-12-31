@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>英文單字市場</title>
+<meta name="claude:search" content="三年級與六年級英文練習網頁，兩個年級各自記錄進度，以市場攤位呈現課本單字。孩子每天完成今日任務，練聽力、拼字、句子重組、文法、聽顏色與聽價錢，分成學校單字與同齡必背兩區，單字附 KK 音標，系統依記憶間隔安排複習，並記錄常錯字。三年級粉色、六年級紫色的遮陽棚與貨架，適合平板觸控。English vocabulary flashcards, spelling and spaced repetition quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="英文單字市場">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<style>
+/* 主題色：預設紫色（六年級），data-g="3" 為粉色（三年級） */
+:root{--main:#6b3fc4;--deep:#45248a;--bg:#d3c2f7;--tab:#e9dffc;--key:#eee6fd;--line:#d5c5f2;--wood:#7a5bb8;--ink:#241345;--soft:#5c4a80;--bad:#c62f1b;--ok:#1c7a3e;color-scheme:light}
+:root[data-g="3"]{--main:#d02c6b;--deep:#97194a;--bg:#ffc6d9;--tab:#ffe3ec;--key:#ffe8ef;--line:#f3c3d3;--wood:#b9587e;--ink:#3a1023;--soft:#7a4358}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Andika,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,6vw,48px);line-height:1.1}h2{font-size:22px;line-height:1.3}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:4px solid #1450c8;outline-offset:2px}
+button:disabled{cursor:default}
+.in{max-width:1000px;margin:auto;padding-inline:max(16px,3vw)}
+.big{background:var(--main);color:#fff;font-weight:700;font-size:20px;border-radius:14px;padding:12px 26px;box-shadow:0 4px 0 var(--deep)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+.plain{background:#fff;border-radius:12px;padding:8px 18px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--main);color:#fff;padding-block:22px 18px}
+.top .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+.who{display:flex;background:var(--deep);border-radius:14px;padding:4px}.who[hidden]{display:none}.who button{padding:6px 18px;border-radius:11px;font-weight:700;color:#fff}.who button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.stat{display:flex;gap:22px}.stat b{display:block;font-size:28px;line-height:1.1}.stat span{font-size:15px}
+.awn{height:58px;background:repeating-linear-gradient(90deg,var(--main) 0 44px,#fff 44px 88px);-webkit-mask:radial-gradient(circle at 22px 36px,#000 21.5px,transparent 22px) 0 0/44px 58px,linear-gradient(#000,#000) 0 0/100% 36px no-repeat;mask:radial-gradient(circle at 22px 36px,#000 21.5px,transparent 22px) 0 0/44px 58px,linear-gradient(#000,#000) 0 0/100% 36px no-repeat}
+main{padding-block:20px 48px}
+.today{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-bottom:26px}
+.today p{color:var(--ink)}
+.secs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.secs button{background:var(--tab);border-radius:16px;padding:10px 16px;line-height:1.35}.secs b{display:block;font-size:21px}.secs span{font-size:15px}.secs button[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 4px var(--main)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{background:var(--tab);border-radius:12px;padding:6px 16px;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:0 10px}
+.shelf button{display:grid;align-content:end;justify-items:center;padding:12px 4px 8px;border-bottom:10px solid var(--wood);line-height:1.25;height:166px}
+.shelf i{font-style:normal;font-size:46px;line-height:1.2}
+.shelf .tag{font-size:16px;background:#fff;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-weight:700}
+.shelf b{font-size:17px}.shelf small{font-size:14px}
+.kk{font-family:Andika,'Lucida Sans Unicode','Arial Unicode MS',sans-serif;white-space:nowrap}.shelf .kk{font-size:15px}.word+.kk{display:block;font-size:26px;color:var(--soft)}
+.pips{display:flex;gap:3px;margin-top:5px}.pips s{width:12px;height:6px;border-radius:3px;background:#fff}.pips s.on{background:var(--ok)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.modes button{background:#fff;border-radius:14px;padding:12px 14px;text-align:left;line-height:1.35}
+.modes b{display:block;font-size:18px}.modes span{font-size:14px;color:var(--soft)}
+.sec{margin-top:30px}
+/* 練習畫面 */
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.track{flex:1;height:14px;background:#fff;border-radius:7px;overflow:hidden}.track div{height:100%;background:var(--main);transition:width .3s}
+.card{background:#fff;border-radius:22px;padding:clamp(18px,4vw,36px);text-align:center;max-width:760px;margin:auto}
+.ask{color:var(--soft);font-size:17px}
+.pic{font-size:84px;line-height:1.2}
+.word{font-size:clamp(34px,8vw,54px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.zh{font-size:24px;font-weight:700}
+.ex{font-size:20px;margin-top:12px}.ex small{display:block;font-size:16px;color:var(--soft)}
+.say{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:16px 0}
+.say button{background:var(--bg);border-radius:12px;padding:8px 20px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.opts button{border:3px solid var(--line);border-radius:14px;padding:14px 8px;font-size:20px;font-weight:700;min-height:68px}
+.opts .good{border-color:var(--ok);background:#dff3e4}.opts .bad{border-color:var(--bad);background:#fde3de}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px 0}
+.slots span{width:34px;height:46px;border-bottom:4px solid var(--ink);font-size:28px;font-weight:700;line-height:44px}
+.slots .gap{width:12px;border:0}.slots .good{color:var(--ok)}.slots .bad{color:var(--bad)}
+.keys{display:grid;gap:7px}.keys div{display:flex;justify-content:center;gap:5px}
+.keys button{flex:0 1 54px;height:52px;background:var(--key);border-radius:9px;font-size:21px;font-weight:700;padding:0}
+.keys button:disabled{opacity:.25}.keys button:active:not(:disabled){background:var(--bg)}
+.acts{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}.acts .plain{background:var(--key)}
+.line{min-height:64px;border-bottom:4px solid var(--ink);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 0;margin:16px 0}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:56px}
+.line button,.bank button{background:var(--bg);border-radius:10px;padding:6px 14px;font-size:21px;font-weight:700}
+.sw button{height:96px}.sw .good,.sw .bad{outline:6px solid var(--ok);outline-offset:3px}.sw .bad{outline-color:var(--bad)}
+.fb{margin-top:18px;border-radius:14px;padding:16px;background:#fde3de}.fb.y{background:#dff3e4}.fb h2{margin-bottom:4px}.fb .big{margin-top:12px}
+.done{padding-block:40px}.done .word{color:var(--main)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;text-align:center;font-size:14px}
+.days div{display:flex;flex-direction:column;justify-content:end;height:100%}.days i{background:var(--main);border-radius:6px 6px 0 0;min-height:3px}
+.rows{background:#fff;border-radius:16px;padding:6px 18px}.rows p{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.rows p:last-child{border:0}
+</style>
+<header class="top"><div class="in"><h1>英文單字市場</h1><div class="who" id="who"></div><div class="stat" id="stat"></div></div></header>
+<div class="awn"></div>
+<main class="in" id="app"></main>
+<script>
+{
+/* ===== 單字庫：要加新課，照格式加一組即可 =====
+   [英文, 中文, 圖, 例句, 例句中文] */
+const LES6=[
+{id:'L3',name:'第 3 課 買東西',words:[
+['eggs','蛋（複數）','🥚','I need ten eggs.','我需要十顆蛋。'],
+['oranges','柳橙（複數）','🍊','She needs five oranges.','她需要五顆柳橙。'],
+['strawberries','草莓（複數）','🍓','These strawberries are sweet.','這些草莓很甜。'],
+['watermelons','西瓜（複數）','🍉','Watermelons are big and green.','西瓜又大又綠。'],
+['cookies','餅乾（複數）','🍪','How much are the cookies?','這些餅乾多少錢？'],
+['hamburgers','漢堡（複數）','🍔','We need two hamburgers.','我們需要兩個漢堡。'],
+['hot dogs','熱狗（複數）','🌭','They like hot dogs.','他們喜歡熱狗。'],
+['sandwiches','三明治（複數）','🥪','Mom makes good sandwiches.','媽媽做的三明治很好吃。'],
+['how many','幾個','','How many eggs do you need?','你需要幾顆蛋？'],
+['need','需要','','I need a new pencil.','我需要一枝新鉛筆。'],
+['how much','多少錢','','How much is the hot dog?','這個熱狗多少錢？'],
+['dollar','元（貨幣單位）','💵','This candy is one dollar.','這顆糖果一元。'],
+['hundred','百（數字）','💯','I have one hundred dollars.','我有一百元。']]},
+{id:'L4',name:'第 4 課 吃三餐',words:[
+['breakfast','早餐','🍳','I eat breakfast at seven.','我七點吃早餐。'],
+['lunch','午餐','🍱','We have lunch at school.','我們在學校吃午餐。'],
+['dinner','晚餐','🌙','Dad cooks dinner for us.','爸爸為我們煮晚餐。'],
+['rice','米飯','🍚','I would like some rice.','我想吃飯。'],
+['soup','湯','🍲','The soup is hot.','這碗湯很燙。'],
+['noodles','麵','🍜','He likes beef noodles.','他喜歡牛肉麵。'],
+['bread','麵包','🍞','I would like some bread.','我想吃麵包。'],
+['chicken','雞肉','🍗','Would you like some chicken?','你想吃雞肉嗎？'],
+['would like','想要','','I would like some water.','我想要一些水。']]},
+{id:'R1',name:'閱讀 農場',words:[
+['meal','餐點','🍽️','Breakfast is my favorite meal.','早餐是我最喜歡的一餐。'],
+['helper','幫手','🙋','You are a good helper.','你是個好幫手。'],
+['grow','種植','🌾','Farmers grow rice.','農夫種稻米。'],
+['smartphone','智慧型手機','📱','My smartphone is new.','我的智慧型手機是新的。'],
+['drone','無人機','','The drone can fly high.','無人機能飛得很高。'],
+['count','計算','🔢','Can you count to one hundred?','你能數到一百嗎？'],
+['organic','有機的','🥬','We buy organic vegetables.','我們買有機蔬菜。'],
+['animal-friendly','動物友善','🐔','This is an animal-friendly farm.','這是一座動物友善農場。']]},
+{id:'R2',name:'複習 健康餐盤',words:[
+['Poke Bowl','夏威夷蓋飯','🥗','My Poke Bowl has fish in it.','我的夏威夷蓋飯裡有魚。'],
+['choose','選擇','👉','Please choose one color.','請選一個顏色。'],
+['base','基底食材','','I choose noodles for the base.','我選麵當基底。'],
+['add-on','配料','','An egg is a good add-on.','蛋是很好的配料。'],
+['clerk','店員','','The clerk is very nice.','那位店員人很好。'],
+['plate','餐盤','🍴','Put the bread on the plate.','把麵包放在餐盤上。'],
+['dairy','乳製品','🥛','Milk is a dairy food.','牛奶是乳製品。'],
+['nuts and seeds','堅果種子類','🥜','I eat nuts and seeds every day.','我每天吃堅果種子。'],
+['protein','蛋白質','🐟','Fish has a lot of protein.','魚有很多蛋白質。'],
+['grains','五穀雜糧類','🌽','Rice and bread are grains.','米飯和麵包是五穀雜糧。'],
+['enough','足夠的','','Drink enough water.','要喝足夠的水。'],
+['group','種類','','There are six food groups.','食物有六大類。']]},
+{id:'X6',name:'補充 食物與購物',words:[
+["apple", "蘋果", "🍎", "I need four apples.", "我需要四顆蘋果。"],
+["banana", "香蕉", "🍌", "He eats a banana every day.", "他每天吃一根香蕉。"],
+["milk", "牛奶", "🥛", "Would you like some milk?", "你想喝牛奶嗎？"],
+["juice", "果汁", "🧃", "I would like some apple juice.", "我想喝蘋果汁。"],
+["water", "水", "💧", "Drink more water.", "多喝水。"],
+["fruit", "水果", "🍇", "What is your favorite fruit?", "你最喜歡的水果是什麼？"],
+["vegetable", "蔬菜", "🥦", "Eat more vegetables.", "多吃蔬菜。"],
+["food", "食物", "🍱", "Noodles are my favorite food.", "麵是我最喜歡的食物。"],
+["healthy", "健康的", "💪", "This is a healthy lunch.", "這是一份健康的午餐。"],
+["market", "市場", "🏪", "We buy fish at the market.", "我們在市場買魚。"],
+["supermarket", "超市", "🛒", "The supermarket is big.", "這家超市很大。"],
+["buy", "買", "🛍️", "I want to buy some eggs.", "我想買一些蛋。"],
+["shopping", "購物", "", "Let's go shopping.", "我們去購物吧。"],
+["party", "派對", "🎉", "We need cookies for the party.", "派對上我們需要餅乾。"],
+["total", "總計", "", "The total is ninety dollars.", "總計是九十元。"],
+["excuse me", "不好意思", "", "Excuse me. How much is it?", "不好意思，這個多少錢？"]]},
+{id:'Y6',name:'補充 農場與生活',words:[
+["farm", "農場", "🚜", "Hens live on the farm.", "母雞住在農場裡。"],
+["farmer", "農夫", "🧑‍🌾", "The farmer grows watermelons.", "那位農夫種西瓜。"],
+["duck", "鴨子", "🦆", "Look at that duck.", "看那隻鴨子。"],
+["hen", "母雞", "🐔", "The hen has three eggs.", "那隻母雞有三顆蛋。"],
+["animal", "動物", "🐾", "What animal do you like?", "你喜歡什麼動物？"],
+["grandma", "奶奶；外婆", "👵", "My grandma is a farmer.", "我奶奶是農夫。"],
+["family", "家人", "👨‍👩‍👧‍👦", "I cook for my family.", "我為家人煮飯。"],
+["town", "城鎮", "🏘️", "There is a market in town.", "鎮上有一個市場。"],
+["earth", "地球", "🌍", "We love the earth.", "我們愛地球。"],
+["because", "因為", "", "I am happy because it is Sunday.", "我很開心，因為今天是星期天。"],
+["everything", "每件事；一切", "", "Grandma knows everything.", "奶奶什麼都知道。"],
+["favorite", "最喜歡的", "❤️", "Dinner is my favorite meal.", "晚餐是我最喜歡的一餐。"],
+["cute", "可愛的", "🐱", "The cat is cute.", "那隻貓很可愛。"],
+["know", "知道", "", "I know the answer.", "我知道答案。"],
+["think", "想；思考", "🤔", "Think about it.", "想一想。"],
+["make", "製作", "", "I can make a sandwich.", "我會做三明治。"],
+["want", "要", "", "I want a hot dog.", "我要一個熱狗。"],
+["today", "今天", "📅", "What is for lunch today?", "今天午餐吃什麼？"]]},
+{id:'D6',name:'星期與時間',age:1,words:[
+["Monday", "星期一", "", "I have English on Monday.", "我星期一有英文課。"],
+["Tuesday", "星期二", "", "We play basketball on Tuesday.", "我們星期二打籃球。"],
+["Wednesday", "星期三", "", "Wednesday is a half day.", "星期三上半天課。"],
+["Thursday", "星期四", "", "She has art on Thursday.", "她星期四有美術課。"],
+["Friday", "星期五", "", "I am happy on Friday.", "我星期五很開心。"],
+["Saturday", "星期六", "", "We go hiking on Saturday.", "我們星期六去健行。"],
+["Sunday", "星期日", "", "I sleep late on Sunday.", "我星期日睡很晚。"],
+["yesterday", "昨天", "", "I was sick yesterday.", "我昨天生病了。"],
+["tomorrow", "明天", "", "See you tomorrow.", "明天見。"],
+["weekend", "週末", "", "What do you do on the weekend?", "你週末都做什麼？"],
+["week", "一週", "", "There are seven days in a week.", "一週有七天。"],
+["month", "月份", "", "My birthday is this month.", "我的生日在這個月。"],
+["year", "年", "", "Happy New Year!", "新年快樂！"]]},
+{id:'M6',name:'月份',age:1,words:[
+["January", "一月", "", "January is the first month.", "一月是第一個月。"],
+["February", "二月", "", "February is a short month.", "二月是很短的月份。"],
+["March", "三月", "", "Her birthday is in March.", "她的生日在三月。"],
+["April", "四月", "", "It rains a lot in April.", "四月常下雨。"],
+["May", "五月", "", "Mother's Day is in May.", "母親節在五月。"],
+["June", "六月", "", "June is hot in Taiwan.", "台灣的六月很熱。"],
+["July", "七月", "", "We swim in July.", "我們七月去游泳。"],
+["August", "八月", "", "Father's Day is in August.", "父親節在八月。"],
+["September", "九月", "", "School starts in September.", "學校九月開學。"],
+["October", "十月", "", "Halloween is in October.", "萬聖節在十月。"],
+["November", "十一月", "", "It is cool in November.", "十一月天氣涼爽。"],
+["December", "十二月", "🎄", "Christmas is in December.", "聖誕節在十二月。"]]},
+{id:'W6',name:'天氣與季節',age:1,words:[
+["weather", "天氣", "", "How is the weather today?", "今天天氣如何？"],
+["sunny", "晴朗的", "☀️", "It is sunny today.", "今天是晴天。"],
+["cloudy", "多雲的", "☁️", "It is cloudy in Taipei.", "臺北是多雲的天氣。"],
+["rainy", "下雨的", "🌧️", "I don't like rainy days.", "我不喜歡下雨天。"],
+["windy", "風大的", "🌬️", "It is windy in Hsinchu.", "新竹風很大。"],
+["spring", "春天", "🌸", "Flowers grow in spring.", "花在春天生長。"],
+["summer", "夏天", "🏖️", "I go swimming in summer.", "我夏天去游泳。"],
+["fall", "秋天", "🍂", "The leaves are red in fall.", "秋天葉子變紅。"],
+["winter", "冬天", "⛄", "It is cold in winter.", "冬天很冷。"]]},
+{id:'P6',name:'地點',age:1,words:[
+["library", "圖書館", "📚", "I read in the library.", "我在圖書館看書。"],
+["hospital", "醫院", "🏥", "The nurse works in a hospital.", "那位護理師在醫院工作。"],
+["park", "公園", "🏞️", "We play in the park.", "我們在公園玩。"],
+["restaurant", "餐廳", "", "We had dinner at a restaurant.", "我們在餐廳吃晚餐。"],
+["bookstore", "書店", "", "I bought a book at the bookstore.", "我在書店買了一本書。"],
+["post office", "郵局", "🏣", "Where is the post office?", "郵局在哪裡？"],
+["museum", "博物館", "🏛️", "We visited a museum.", "我們參觀了博物館。"],
+["bank", "銀行", "🏦", "The bank is next to the park.", "銀行在公園旁邊。"],
+["station", "車站", "🚉", "I am at the train station.", "我在火車站。"]]},
+{id:'T6',name:'交通與方向',age:1,words:[
+["bus", "公車", "🚌", "I go to school by bus.", "我搭公車上學。"],
+["train", "火車", "🚆", "The train is fast.", "火車很快。"],
+["taxi", "計程車", "🚕", "We go home by taxi.", "我們搭計程車回家。"],
+["airplane", "飛機", "✈️", "I see an airplane.", "我看到一架飛機。"],
+["left", "左邊", "⬅️", "Turn left at the bank.", "在銀行左轉。"],
+["right", "右邊", "➡️", "Turn right at the park.", "在公園右轉。"],
+["straight", "直直地", "⬆️", "Go straight, please.", "請直走。"],
+["next to", "在…旁邊", "", "The bookstore is next to the bank.", "書店在銀行旁邊。"],
+["between", "在…之間", "", "The cat is between two boxes.", "貓在兩個箱子之間。"],
+["behind", "在…後面", "", "The dog is behind the door.", "狗在門後面。"]]},
+{id:'J6',name:'職業',age:1,words:[
+["doctor", "醫生", "🧑‍⚕️", "The doctor is very kind.", "那位醫生很親切。"],
+["nurse", "護理師", "", "My mother is a nurse.", "我媽媽是護理師。"],
+["cook", "廚師", "🧑‍🍳", "The cook makes good soup.", "那位廚師煮的湯很好喝。"],
+["police officer", "警察", "👮", "He is a police officer.", "他是警察。"],
+["singer", "歌手", "🎤", "She wants to be a singer.", "她想當歌手。"],
+["writer", "作家", "✍️", "The writer has a new book.", "那位作家有一本新書。"],
+["driver", "司機", "", "My uncle is a bus driver.", "我叔叔是公車司機。"],
+["engineer", "工程師", "🧑‍💻", "My father is an engineer.", "我爸爸是工程師。"]]},
+{id:'H6',name:'健康與感受',age:1,words:[
+["headache", "頭痛", "🤕", "I have a headache.", "我頭痛。"],
+["fever", "發燒", "🤒", "He has a fever.", "他發燒了。"],
+["cold", "感冒；寒冷的", "🤧", "She has a cold.", "她感冒了。"],
+["sick", "生病的", "", "I am sick today.", "我今天生病了。"],
+["medicine", "藥", "💊", "Take the medicine.", "把藥吃了。"],
+["rest", "休息", "", "You need some rest.", "你需要休息。"],
+["tired", "疲倦的", "🥱", "I am tired after P.E. class.", "上完體育課我很累。"],
+["hungry", "飢餓的", "", "Are you hungry?", "你餓了嗎？"],
+["thirsty", "口渴的", "", "I am thirsty. I need water.", "我口渴，我需要水。"],
+["angry", "生氣的", "😠", "Don't be angry.", "別生氣。"],
+["excited", "興奮的", "🤩", "We are excited about the trip.", "我們對這趟旅行感到興奮。"],
+["busy", "忙碌的", "", "Dad is busy today.", "爸爸今天很忙。"]]},
+{id:'A6',name:'休閒與習慣',age:1,words:[
+["play basketball", "打籃球", "🏀", "They play basketball after school.", "他們放學後打籃球。"],
+["play the piano", "彈鋼琴", "🎹", "She can play the piano.", "她會彈鋼琴。"],
+["watch TV", "看電視", "📺", "I watch TV at night.", "我晚上看電視。"],
+["listen to music", "聽音樂", "🎧", "He likes to listen to music.", "他喜歡聽音樂。"],
+["ride a bike", "騎腳踏車", "🚴", "I can ride a bike.", "我會騎腳踏車。"],
+["go hiking", "去健行", "🥾", "We go hiking on Sunday.", "我們星期日去健行。"],
+["do homework", "寫功課", "📝", "I do homework at seven.", "我七點寫功課。"],
+["always", "總是", "", "I always eat breakfast.", "我總是吃早餐。"],
+["usually", "通常", "", "I usually get up at six.", "我通常六點起床。"],
+["sometimes", "有時候", "", "Sometimes I walk to school.", "有時候我走路上學。"],
+["never", "從不", "", "He is never late.", "他從不遲到。"]]},
+{id:'V6',name:'過去式動詞',age:1,words:[
+["was", "是（過去式，配 I、he）", "", "I was at home.", "我當時在家。"],
+["were", "是（過去式，配 you、they）", "", "They were at school.", "他們當時在學校。"],
+["went", "去（過去式）", "", "We went to the zoo.", "我們去了動物園。"],
+["ate", "吃（過去式）", "", "I ate two eggs.", "我吃了兩顆蛋。"],
+["saw", "看見（過去式）", "", "She saw a rainbow.", "她看見一道彩虹。"],
+["had", "有；吃（過去式）", "", "We had pizza for lunch.", "我們午餐吃了披薩。"],
+["did", "做（過去式）", "", "I did my homework.", "我做了功課。"],
+["made", "製作（過去式）", "", "Mom made a cake.", "媽媽做了蛋糕。"],
+["bought", "買（過去式）", "", "He bought a new pen.", "他買了一枝新筆。"],
+["came", "來（過去式）", "", "My friend came to my house.", "我朋友來我家。"],
+["visited", "拜訪（過去式）", "", "I visited my grandpa.", "我拜訪了爺爺。"],
+["played", "玩（過去式）", "", "We played games.", "我們玩了遊戲。"]]},
+{id:'Q6',name:'形容詞',age:1,words:[
+["beautiful", "美麗的", "🌺", "What a beautiful flower!", "好美的花！"],
+["famous", "有名的", "🌟", "She is a famous singer.", "她是有名的歌手。"],
+["interesting", "有趣的", "", "This story is interesting.", "這個故事很有趣。"],
+["boring", "無聊的", "", "The movie is boring.", "這部電影很無聊。"],
+["easy", "簡單的", "", "The test is easy.", "這次考試很簡單。"],
+["difficult", "困難的", "", "Is math difficult?", "數學很難嗎？"],
+["expensive", "昂貴的", "💎", "The watch is expensive.", "這支手錶很貴。"],
+["cheap", "便宜的", "", "The noodles are cheap.", "這碗麵很便宜。"],
+["strong", "強壯的", "💪", "My brother is strong.", "我哥哥很強壯。"],
+["young", "年輕的", "", "The teacher is young.", "那位老師很年輕。"]]},
+{id:'S6',name:'科目與衣物',age:1,words:[
+["math", "數學", "➗", "I like math.", "我喜歡數學。"],
+["science", "自然科學", "🔬", "We have science on Monday.", "我們星期一有自然課。"],
+["English", "英文", "🔤", "English is fun.", "英文很好玩。"],
+["Chinese", "中文；國語", "", "She speaks Chinese.", "她說中文。"],
+["music", "音樂", "🎶", "Music is my favorite class.", "音樂是我最喜歡的課。"],
+["art", "美術", "🎨", "I draw in art class.", "我在美術課畫畫。"],
+["shirt", "襯衫", "👔", "He has a white shirt.", "他有一件白襯衫。"],
+["pants", "長褲", "👖", "My pants are blue.", "我的長褲是藍色的。"],
+["dress", "洋裝", "👗", "She has a red dress.", "她有一件紅色洋裝。"],
+["shoes", "鞋子", "👟", "These shoes are new.", "這雙鞋是新的。"],
+["jacket", "外套", "🧥", "Wear your jacket.", "穿上你的外套。"]]}
+];
+/* KK 音標：新增單字時，也在這裡加一筆 */
+const KK={
+'eggs':'ɛgz','oranges':'ˋɔrɪndʒɪz','strawberries':'ˋstrɔˏbɛrɪz','watermelons':'ˋwɔtɚˏmɛlənz','cookies':'ˋkʊkɪz','hamburgers':'ˋhæmbɝgɚz','hot dogs':'ˋhɑt ˏdɔgz','sandwiches':'ˋsændwɪtʃɪz','how many':'haʊ ˋmɛnɪ','need':'nid','how much':'haʊ mʌtʃ','dollar':'ˋdɑlɚ','hundred':'ˋhʌndrəd',
+'breakfast':'ˋbrɛkfəst','lunch':'lʌntʃ','dinner':'ˋdɪnɚ','rice':'raɪs','soup':'sup','noodles':'ˋnudḷz','bread':'brɛd','chicken':'ˋtʃɪkən','would like':'wʊd laɪk',
+'meal':'mil','helper':'ˋhɛlpɚ','grow':'gro','smartphone':'ˋsmɑrtˏfon','drone':'dron','count':'kaʊnt','organic':'ɔrˋgænɪk','animal-friendly':'ˋænəmḷ ˋfrɛndlɪ',
+'Poke Bowl':'ˋpoke bol','choose':'tʃuz','base':'bes','add-on':'ˋædˏɑn','clerk':'klɝk','plate':'plet','dairy':'ˋdɛrɪ','nuts and seeds':'nʌts ænd sidz','protein':'ˋprotin','grains':'grenz','enough':'ɪˋnʌf','group':'grup',
+'book':'bʊk','pen':'pɛn','pencil':'ˋpɛnsḷ','eraser':'ɪˋresɚ','ruler':'ˋrulɚ','marker':'ˋmɑrkɚ','this':'ðɪs','that':'ðæt','it':'ɪt',
+'pig':'pɪg','pink':'pɪŋk','queen':'kwin','quiz':'kwɪz','red':'rɛd','rabbit':'ˋræbɪt','snake':'snek','sun':'sʌn','turtle':'ˋtɝtḷ','tiger':'ˋtaɪgɚ',
+'blue':'blu','green':'grin','yellow':'ˋjɛlo','black':'blæk','white':'hwaɪt','color':'ˋkʌlɚ',
+'up':'ʌp','umbrella':'ʌmˋbrɛlə','van':'væn','vest':'vɛst','watch':'wɑtʃ','window':'ˋwɪndo','fox':'fɑks','box':'bɑks','yo-yo':'ˋjojo','yogurt':'ˋjogɚt','zoo':'zu','zebra':'ˋzibrə',
+'good morning':'gʊd ˋmɔrnɪŋ','good afternoon':'gʊd ˏæftɚˋnun','good job':'gʊd dʒɑb','thanks':'θæŋks','cool':'kul','school bag':'ˋskul ˏbæg','see':'si','lost':'lɔst','rainbow':'ˋrenˏbo','brown':'braʊn','stationery':'ˋsteʃənˏɛrɪ',
+"listen":"ˋlɪsṇ",
+"read":"rid",
+"say":"se",
+"write":"raɪt",
+"draw":"drɔ",
+"look":"lʊk",
+"circle":"ˋsɝkḷ",
+"check":"tʃɛk",
+"match":"mætʃ",
+"sing":"sɪŋ",
+"hello":"həˋlo",
+"stop":"stɑp",
+"bag":"bæg",
+"egg":"ɛg",
+"song":"sɔŋ",
+"story":"ˋstorɪ",
+"buy":"baɪ",
+"free":"fri",
+"love":"lʌv",
+"apple":"ˋæpḷ",
+"banana":"bəˋnænə",
+"milk":"mɪlk",
+"juice":"dʒus",
+"water":"ˋwɔtɚ",
+"fruit":"frut",
+"vegetable":"ˋvɛdʒətəbḷ",
+"food":"fud",
+"healthy":"ˋhɛlθɪ",
+"market":"ˋmɑrkɪt",
+"supermarket":"ˋsupɚˏmɑrkɪt",
+"shopping":"ˋʃɑpɪŋ",
+"party":"ˋpɑrtɪ",
+"total":"ˋtotḷ",
+"excuse me":"ɪkˋskjuz mi",
+"farm":"fɑrm",
+"farmer":"ˋfɑrmɚ",
+"duck":"dʌk",
+"hen":"hɛn",
+"animal":"ˋænəmḷ",
+"grandma":"ˋgrændmɑ",
+"family":"ˋfæməlɪ",
+"town":"taʊn",
+"earth":"ɝθ",
+"because":"bɪˋkɔz",
+"everything":"ˋɛvrɪˏθɪŋ",
+"favorite":"ˋfevərɪt",
+"cute":"kjut",
+"know":"no",
+"think":"θɪŋk",
+"make":"mek",
+"want":"wɑnt",
+"today":"təˋde",
+"Monday":"ˋmʌnde",
+"Tuesday":"ˋtjuzde",
+"Wednesday":"ˋwɛnzde",
+"Thursday":"ˋθɝzde",
+"Friday":"ˋfraɪde",
+"Saturday":"ˋsætɚde",
+"Sunday":"ˋsʌnde",
+"yesterday":"ˋjɛstɚde",
+"tomorrow":"təˋmɔro",
+"weekend":"ˋwikˋɛnd",
+"week":"wik",
+"month":"mʌnθ",
+"year":"jɪr",
+"January":"ˋdʒænjuˏɛrɪ",
+"February":"ˋfɛbruˏɛrɪ",
+"March":"mɑrtʃ",
+"April":"ˋeprəl",
+"May":"me",
+"June":"dʒun",
+"July":"dʒuˋlaɪ",
+"August":"ˋɔgəst",
+"September":"sɛpˋtɛmbɚ",
+"October":"ɑkˋtobɚ",
+"November":"noˋvɛmbɚ",
+"December":"dɪˋsɛmbɚ",
+"weather":"ˋwɛðɚ",
+"sunny":"ˋsʌnɪ",
+"cloudy":"ˋklaʊdɪ",
+"rainy":"ˋrenɪ",
+"windy":"ˋwɪndɪ",
+"spring":"sprɪŋ",
+"summer":"ˋsʌmɚ",
+"fall":"fɔl",
+"winter":"ˋwɪntɚ",
+"library":"ˋlaɪˏbrɛrɪ",
+"hospital":"ˋhɑspɪtḷ",
+"park":"pɑrk",
+"restaurant":"ˋrɛstərənt",
+"bookstore":"ˋbʊkˏstor",
+"post office":"ˋpost ˏɔfɪs",
+"museum":"mjuˋzɪəm",
+"bank":"bæŋk",
+"station":"ˋsteʃən",
+"bus":"bʌs",
+"train":"tren",
+"taxi":"ˋtæksɪ",
+"airplane":"ˋɛrˏplen",
+"left":"lɛft",
+"right":"raɪt",
+"straight":"stret",
+"next to":"ˋnɛkst tu",
+"between":"bɪˋtwin",
+"behind":"bɪˋhaɪnd",
+"doctor":"ˋdɑktɚ",
+"nurse":"nɝs",
+"cook":"kʊk",
+"police officer":"pəˋlis ˏɔfəsɚ",
+"singer":"ˋsɪŋɚ",
+"writer":"ˋraɪtɚ",
+"driver":"ˋdraɪvɚ",
+"engineer":"ˏɛndʒəˋnɪr",
+"headache":"ˋhɛdˏek",
+"fever":"ˋfivɚ",
+"cold":"kold",
+"sick":"sɪk",
+"medicine":"ˋmɛdəsṇ",
+"rest":"rɛst",
+"tired":"taɪrd",
+"hungry":"ˋhʌŋgrɪ",
+"thirsty":"ˋθɝstɪ",
+"angry":"ˋæŋgrɪ",
+"excited":"ɪkˋsaɪtɪd",
+"busy":"ˋbɪzɪ",
+"play basketball":"ple ˋbæskɪtˏbɔl",
+"play the piano":"ple ðə pɪˋæno",
+"watch TV":"wɑtʃ ˋtiˋvi",
+"listen to music":"ˋlɪsṇ tu ˋmjuzɪk",
+"ride a bike":"raɪd ə baɪk",
+"go hiking":"go ˋhaɪkɪŋ",
+"do homework":"du ˋhomˏwɝk",
+"always":"ˋɔlwez",
+"usually":"ˋjuʒʊəlɪ",
+"sometimes":"ˋsʌmˏtaɪmz",
+"never":"ˋnɛvɚ",
+"was":"wɑz",
+"were":"wɝ",
+"went":"wɛnt",
+"ate":"et",
+"saw":"sɔ",
+"had":"hæd",
+"did":"dɪd",
+"made":"med",
+"bought":"bɔt",
+"came":"kem",
+"visited":"ˋvɪzɪtɪd",
+"played":"pled",
+"beautiful":"ˋbjutəfəl",
+"famous":"ˋfeməs",
+"interesting":"ˋɪntərɪstɪŋ",
+"boring":"ˋborɪŋ",
+"easy":"ˋizɪ",
+"difficult":"ˋdɪfəˏkəlt",
+"expensive":"ɪkˋspɛnsɪv",
+"cheap":"tʃip",
+"strong":"strɔŋ",
+"young":"jʌŋ",
+"math":"mæθ",
+"science":"ˋsaɪəns",
+"English":"ˋɪŋglɪʃ",
+"Chinese":"ˋtʃaɪˋniz",
+"music":"ˋmjuzɪk",
+"art":"ɑrt",
+"shirt":"ʃɝt",
+"pants":"pænts",
+"dress":"drɛs",
+"shoes":"ʃuz",
+"jacket":"ˋdʒækɪt",
+"one":"wʌn",
+"two":"tu",
+"three":"θri",
+"four":"for",
+"five":"faɪv",
+"six":"sɪks",
+"seven":"ˋsɛvṇ",
+"eight":"et",
+"nine":"naɪn",
+"ten":"tɛn",
+"eleven":"ɪˋlɛvṇ",
+"twelve":"twɛlv",
+"father":"ˋfɑðɚ",
+"mother":"ˋmʌðɚ",
+"brother":"ˋbrʌðɚ",
+"sister":"ˋsɪstɚ",
+"grandpa":"ˋgrændpɑ",
+"baby":"ˋbebɪ",
+"friend":"frɛnd",
+"teacher":"ˋtitʃɚ",
+"student":"ˋstjudṇt",
+"boy":"bɔɪ",
+"girl":"gɝl",
+"cat":"kæt",
+"dog":"dɔg",
+"bird":"bɝd",
+"fish":"fɪʃ",
+"cow":"kaʊ",
+"lion":"ˋlaɪən",
+"monkey":"ˋmʌŋkɪ",
+"bear":"bɛr",
+"elephant":"ˋɛləfənt",
+"orange":"ˋɔrɪndʒ",
+"cake":"kek",
+"candy":"ˋkændɪ",
+"ice cream":"ˋaɪs ˏkrim",
+"head":"hɛd",
+"face":"fes",
+"eye":"aɪ",
+"ear":"ɪr",
+"nose":"noz",
+"mouth":"maʊθ",
+"arm":"ɑrm",
+"hand":"hænd",
+"leg":"lɛg",
+"foot":"fʊt",
+"big":"bɪg",
+"small":"smɔl",
+"tall":"tɔl",
+"short":"ʃɔrt",
+"long":"lɔŋ",
+"new":"nju",
+"old":"old",
+"hot":"hɑt",
+"happy":"ˋhæpɪ",
+"sad":"sæd",
+"run":"rʌn",
+"jump":"dʒʌmp",
+"swim":"swɪm",
+"dance":"dæns",
+"walk":"wɔk",
+"fly":"flaɪ",
+"eat":"it",
+"drink":"drɪŋk",
+"sleep":"slip",
+"play":"ple",
+"school":"skul",
+"desk":"dɛsk",
+"chair":"tʃɛr",
+"home":"hom",
+"door":"dor",
+"bed":"bɛd",
+"ball":"bɔl",
+"kite":"kaɪt",
+"bike":"baɪk",
+"car":"kɑr"};
+const kk=w=>KK[w.en]?`<span class="kk">[${KK[w.en]}]</span>`:'';
+const SENT6=[
+['How many eggs do you need','?','你需要幾顆蛋？'],['I need ten eggs','.','我需要十顆蛋。'],
+['How much is the hot dog','?','這個熱狗多少錢？'],['How much are the cookies','?','這些餅乾多少錢？'],
+["It's fifty-five dollars",'.','它是五十五元。'],["They're one hundred dollars",'.','它們是一百元。'],
+['How many hamburgers does he need','?','他需要幾個漢堡？'],['She needs three sandwiches','.','她需要三個三明治。'],
+['What would you like for breakfast','?','你早餐想吃什麼？'],['I would like some bread','.','我想吃麵包。'],
+['Would you like some rice for lunch','?','你午餐想吃飯嗎？'],['What would she like for dinner','?','她晚餐想吃什麼？'],
+['They would like some noodles','.','他們想吃麵。'],['He would like some soup for lunch','.','他午餐想喝湯。']];
+const GRAM6=[
+['How ___ eggs do you need?',['many','much'],'可以數的東西，問數量用 how many。'],
+['How ___ is the hot dog?',['much','many'],'問價錢用 how much。'],
+['How many cookies ___ she need?',['does','do'],'he、she 用 does。'],
+['How many oranges ___ they need?',['do','does'],'you、they 用 do。'],
+['He ___ ten eggs.',['needs','need'],'he、she 後面的動詞要加 s。'],
+['They ___ two hot dogs.',['need','needs'],'I、we、they 後面的動詞不加 s。'],
+['How many eggs does she ___?',['need','needs'],'前面有 does，後面動詞用原形。'],
+['How much ___ the cookies?',['are','is'],'cookies 是複數，用 are。'],
+['How much ___ the hamburger?',['is','are'],'只有一個漢堡，用 is。'],
+['How much is the hot dog? ___ fifty-five dollars.',["It's","They're"],'一個東西用 It’s 回答。'],
+['How much are the cookies? ___ one hundred dollars.',["They're","It's"],'複數用 They’re 回答。'],
+['one strawberry, two ___',['strawberries','strawberrys','strawberry'],'字尾是子音加 y，去 y 加 ies。'],
+['one sandwich, three ___',['sandwiches','sandwichs','sandwich'],'字尾是 ch，複數加 es。'],
+['How many ___ do you need?',['hamburgers','hamburger'],'how many 後面接複數。'],
+['What would she ___ for breakfast?',['like','likes'],'would 後面用動詞原形。'],
+['He would ___ some bread.',['like','likes'],'would 後面用動詞原形，he 也不加 s。'],
+['I would like some ___.',['rice','rices'],'rice 不可數，不加 s。'],
+['Would you like some soup? Yes, ___.',['please','thanks you'],'接受時說 Yes, please.'],
+['Would you like some rice? No, ___.',['thank you','please'],'婉拒時說 No, thank you.'],
+["It's forty ___.",['dollars','dollar'],'超過一元，dollar 要加 s。']];
+/* ===== 三年級 =====  rec:1 表示以認讀為主，每日任務不考拼字；snd:1 表示有「聽音找字母」 */
+const LES3=[
+{id:'U3',name:'Unit 3 文具',words:[
+['book','書','📖','This is my book.','這是我的書。'],
+['pen','原子筆','🖊️',"It's a blue pen.",'它是一枝藍色原子筆。'],
+['pencil','鉛筆','✏️','I see a pencil.','我看到一枝鉛筆。'],
+['eraser','橡皮擦','',"It's an eraser.",'它是一塊橡皮擦。'],
+['ruler','尺','📏','That is my ruler.','那是我的尺。'],
+['marker','彩色筆、麥克筆','',"It's a red marker.",'它是一枝紅色彩色筆。'],
+['this','這個','👇',"What's this?",'這是什麼？'],
+['that','那個','👉',"What's that?",'那是什麼？'],
+['it','它；牠','',"It's a book.",'它是一本書。']]},
+{id:'P3',name:'Unit 3 發音字',rec:1,snd:1,words:[
+['pig','豬','🐷',"It's a pink pig.",'牠是一隻粉紅色的豬。'],
+['pink','粉紅色（的）','🌸','My bag is pink.','我的包包是粉紅色的。'],
+['queen','皇后','👸','She is a queen.','她是一位皇后。'],
+['quiz','小測驗','📝','This is a quiz.','這是一個小測驗。'],
+['red','紅色（的）','🔴',"It's red.",'它是紅色的。'],
+['rabbit','兔子','🐰','I see a white rabbit.','我看到一隻白兔。'],
+['snake','蛇','🐍','That is a green snake.','那是一條綠色的蛇。'],
+['sun','太陽','☀️','I see the sun.','我看到太陽。'],
+['turtle','烏龜','🐢','This is my turtle.','這是我的烏龜。'],
+['tiger','老虎','🐯',"It's a tiger.",'牠是一隻老虎。']]},
+{id:'U4',name:'Unit 4 顏色',words:[
+['blue','藍色（的）','🔵','My pen is blue.','我的原子筆是藍色的。'],
+['green','綠色（的）','🟢','The turtle is green.','這隻烏龜是綠色的。'],
+['red','紅色（的）','🔴',"It's red.",'它是紅色的。'],
+['yellow','黃色（的）','🟡','The sun is yellow.','太陽是黃色的。'],
+['black','黑色（的）','⚫',"It's a black bag.",'它是一個黑色的包包。'],
+['white','白色（的）','⚪','My eraser is white.','我的橡皮擦是白色的。'],
+['color','顏色','🎨','What color is it?','它是什麼顏色？']]},
+{id:'P4',name:'Unit 4 發音字',rec:1,snd:1,words:[
+['up','向上','⬆️','Look up!','往上看！'],
+['umbrella','雨傘','☂️',"It's an umbrella.",'它是一把雨傘。'],
+['van','廂型車','🚐','I see a yellow van.','我看到一輛黃色廂型車。'],
+['vest','背心','🦺','This is my vest.','這是我的背心。'],
+['watch','手錶','⌚','My watch is black.','我的手錶是黑色的。'],
+['window','窗戶','🪟','That is a window.','那是一扇窗戶。'],
+['fox','狐狸','🦊',"It's a red fox.",'牠是一隻紅色的狐狸。'],
+['box','箱子','📦','This is a big box.','這是一個大箱子。'],
+['yo-yo','溜溜球','🪀','My yo-yo is green.','我的溜溜球是綠色的。'],
+['yogurt','優格','','I like yogurt.','我喜歡優格。'],
+['zoo','動物園','🦁','I see a tiger at the zoo.','我在動物園看到一隻老虎。'],
+['zebra','斑馬','🦓','A zebra is black and white.','斑馬是黑白相間的。']]},
+{id:'T4',name:'日常用語與故事',rec:1,words:[
+['good morning','早安','🌅','Good morning, Mom.','媽媽早安。'],
+['good afternoon','午安','🌤️','Good afternoon, Dad.','爸爸午安。'],
+['good job','做得好','👍','Good job! You are cool.','做得好！你很酷。'],
+['thanks','謝謝','🙏','Thanks, Mom!','謝謝媽媽！'],
+['cool','酷','😎','This watch is cool.','這支手錶很酷。'],
+['school bag','書包','🎒','My school bag is red.','我的書包是紅色的。'],
+['see','看到','👀','I see a zebra.','我看到一隻斑馬。'],
+['lost','遺失','','I lost my ruler.','我的尺不見了。'],
+['rainbow','彩虹','🌈','Look! A rainbow!','你看！彩虹！'],
+['brown','棕色（的）','🟤','The box is brown.','這個箱子是棕色的。'],
+['stationery','文具','','Pens are stationery.','原子筆是文具。']]},
+{id:'X3',name:'補充 課堂動作',words:[
+["listen", "聽", "👂", "Listen to me.", "聽我說。"],
+["read", "讀", "📚", "I read a book.", "我讀一本書。"],
+["say", "說", "💬", "Say hello.", "說哈囉。"],
+["write", "寫", "✍️", "I write with a pencil.", "我用鉛筆寫字。"],
+["draw", "畫", "🖼️", "I draw a rainbow.", "我畫一道彩虹。"],
+["look", "注意看", "🔍", "Look at the zebra.", "看那隻斑馬。"],
+["circle", "圈出", "⭕", "Circle the red fox.", "圈出紅色的狐狸。"],
+["check", "打勾", "✅", "Check the box.", "在格子裡打勾。"],
+["choose", "選擇", "", "Choose a color.", "選一個顏色。"],
+["match", "配對", "🧩", "Match the colors.", "把顏色配對。"],
+["sing", "唱歌", "🎤", "I sing with Mom.", "我和媽媽一起唱歌。"]]},
+{id:'Y3',name:'補充 故事小字',words:[
+["hello", "哈囉", "👋", "Hello, Mia!", "哈囉，Mia！"],
+["stop", "停下來", "🛑", "Stop! It's a red light.", "停下來！是紅燈。"],
+["bag", "包包", "👜", "It's a black bag.", "它是一個黑色的包包。"],
+["egg", "蛋", "🥚", "It's an egg.", "它是一顆蛋。"],
+["song", "歌曲", "🎵", "This is my song.", "這是我的歌。"],
+["story", "故事", "", "I read a story.", "我讀一個故事。"],
+["buy", "買", "🛒", "I buy a pen.", "我買一枝原子筆。"],
+["free", "免費的", "🆓", "The yogurt is free.", "這個優格是免費的。"],
+["love", "喜愛", "❤️", "I love colors.", "我喜愛各種顏色。"]]},
+{id:'N3',name:'數字',age:1,words:[
+["one", "一", "1️⃣", "I have one ruler.", "我有一把尺。"],
+["two", "二", "2️⃣", "I see two cats.", "我看到兩隻貓。"],
+["three", "三", "3️⃣", "I have three pens.", "我有三枝原子筆。"],
+["four", "四", "4️⃣", "I see four birds.", "我看到四隻鳥。"],
+["five", "五", "5️⃣", "I am five years old.", "我五歲。"],
+["six", "六", "6️⃣", "I have six books.", "我有六本書。"],
+["seven", "七", "7️⃣", "I see seven fish.", "我看到七條魚。"],
+["eight", "八", "8️⃣", "My brother is eight.", "我弟弟八歲。"],
+["nine", "九", "9️⃣", "I am nine years old.", "我九歲。"],
+["ten", "十", "🔟", "I see ten ducks.", "我看到十隻鴨子。"],
+["eleven", "十一", "", "She is eleven years old.", "她十一歲。"],
+["twelve", "十二", "", "I have twelve markers.", "我有十二枝彩色筆。"]]},
+{id:'P9',name:'家人與人物',age:1,words:[
+["father", "爸爸", "👨", "This is my father.", "這是我爸爸。"],
+["mother", "媽媽", "👩", "My mother is tall.", "我媽媽很高。"],
+["brother", "哥哥；弟弟", "👦", "He is my brother.", "他是我的哥哥。"],
+["sister", "姊姊；妹妹", "👧", "She is my sister.", "她是我的妹妹。"],
+["grandpa", "爺爺；外公", "👴", "I love my grandpa.", "我愛我的爺爺。"],
+["grandma", "奶奶；外婆", "👵", "This is my grandma.", "這是我奶奶。"],
+["baby", "嬰兒", "👶", "The baby is happy.", "這個嬰兒很開心。"],
+["friend", "朋友", "🧑‍🤝‍🧑", "You are my friend.", "你是我的朋友。"],
+["teacher", "老師", "🧑‍🏫", "She is my teacher.", "她是我的老師。"],
+["student", "學生", "🧑‍🎓", "I am a student.", "我是學生。"],
+["boy", "男孩", "", "He is a boy.", "他是男孩。"],
+["girl", "女孩", "", "She is a girl.", "她是女孩。"]]},
+{id:'A3',name:'動物',age:1,words:[
+["cat", "貓", "🐱", "I have a white cat.", "我有一隻白貓。"],
+["dog", "狗", "🐶", "My dog is black.", "我的狗是黑色的。"],
+["bird", "鳥", "🐦", "I see a blue bird.", "我看到一隻藍色的鳥。"],
+["fish", "魚", "🐟", "The fish is small.", "這條魚很小。"],
+["duck", "鴨子", "🦆", "It's a yellow duck.", "牠是一隻黃色的鴨子。"],
+["cow", "乳牛", "🐮", "The cow is big.", "這頭乳牛很大。"],
+["lion", "獅子", "🦁", "I see a lion.", "我看到一隻獅子。"],
+["monkey", "猴子", "🐵", "The monkey can jump.", "猴子會跳。"],
+["bear", "熊", "🐻", "It's a brown bear.", "牠是一隻棕熊。"],
+["elephant", "大象", "🐘", "It's an elephant.", "牠是一頭大象。"]]},
+{id:'F3',name:'食物',age:1,words:[
+["apple", "蘋果", "🍎", "I like apples.", "我喜歡蘋果。"],
+["banana", "香蕉", "🍌", "The banana is yellow.", "這根香蕉是黃色的。"],
+["orange", "柳橙", "🍊", "It's an orange.", "它是一顆柳橙。"],
+["cake", "蛋糕", "🍰", "I love cake.", "我愛吃蛋糕。"],
+["rice", "米飯", "🍚", "I eat rice.", "我吃飯。"],
+["milk", "牛奶", "🥛", "I drink milk.", "我喝牛奶。"],
+["water", "水", "💧", "I drink water.", "我喝水。"],
+["juice", "果汁", "🧃", "I like orange juice.", "我喜歡柳橙汁。"],
+["candy", "糖果", "🍬", "This is my candy.", "這是我的糖果。"],
+["ice cream", "冰淇淋", "🍦", "I like ice cream.", "我喜歡冰淇淋。"]]},
+{id:'B3',name:'身體',age:1,words:[
+["head", "頭", "", "Touch your head.", "摸摸你的頭。"],
+["face", "臉", "🙂", "Wash your face.", "洗洗你的臉。"],
+["eye", "眼睛", "👁️", "My eyes are black.", "我的眼睛是黑色的。"],
+["ear", "耳朵", "👂", "A rabbit has big ears.", "兔子有大耳朵。"],
+["nose", "鼻子", "👃", "My nose is small.", "我的鼻子很小。"],
+["mouth", "嘴巴", "👄", "Open your mouth.", "張開你的嘴巴。"],
+["arm", "手臂", "💪", "My arm is long.", "我的手臂很長。"],
+["hand", "手", "✋", "Wash your hands.", "洗洗你的手。"],
+["leg", "腿", "🦵", "A dog has four legs.", "狗有四條腿。"],
+["foot", "腳", "🦶", "This is my foot.", "這是我的腳。"]]},
+{id:'D3',name:'形容詞',age:1,words:[
+["big", "大的", "", "The elephant is big.", "大象很大。"],
+["small", "小的", "", "The bird is small.", "這隻鳥很小。"],
+["tall", "高的", "", "My father is tall.", "我爸爸很高。"],
+["short", "矮的；短的", "", "The pencil is short.", "這枝鉛筆很短。"],
+["long", "長的", "", "The snake is long.", "這條蛇很長。"],
+["new", "新的", "✨", "I have a new bag.", "我有一個新包包。"],
+["old", "舊的；老的", "", "This is an old book.", "這是一本舊書。"],
+["hot", "熱的", "🥵", "It's hot.", "天氣很熱。"],
+["cold", "冷的", "🥶", "It's cold.", "天氣很冷。"],
+["happy", "快樂的", "😄", "I am happy.", "我很快樂。"],
+["sad", "難過的", "😢", "The baby is sad.", "這個嬰兒很難過。"]]},
+{id:'V3',name:'動作',age:1,words:[
+["run", "跑", "🏃", "I can run.", "我會跑。"],
+["jump", "跳", "", "The rabbit can jump.", "兔子會跳。"],
+["swim", "游泳", "🏊", "The fish can swim.", "魚會游泳。"],
+["dance", "跳舞", "💃", "I can dance.", "我會跳舞。"],
+["walk", "走路", "🚶", "I walk to school.", "我走路上學。"],
+["fly", "飛", "", "The bird can fly.", "鳥會飛。"],
+["eat", "吃", "🍽️", "I eat an apple.", "我吃一顆蘋果。"],
+["drink", "喝", "🥤", "I drink juice.", "我喝果汁。"],
+["sleep", "睡覺", "😴", "The cat can sleep all day.", "貓可以睡一整天。"],
+["play", "玩", "", "I play with my dog.", "我和我的狗玩。"]]},
+{id:'H3',name:'家與學校',age:1,words:[
+["school", "學校", "🏫", "This is my school.", "這是我的學校。"],
+["desk", "書桌", "", "My book is on the desk.", "我的書在書桌上。"],
+["chair", "椅子", "🪑", "This is my chair.", "這是我的椅子。"],
+["home", "家", "🏠", "I am at home.", "我在家。"],
+["door", "門", "🚪", "Open the door.", "開門。"],
+["bed", "床", "🛏️", "My bed is big.", "我的床很大。"],
+["ball", "球", "⚽", "It's a red ball.", "它是一顆紅色的球。"],
+["kite", "風箏", "🪁", "I see a kite.", "我看到一個風箏。"],
+["bike", "腳踏車", "🚲", "My bike is green.", "我的腳踏車是綠色的。"],
+["car", "汽車", "🚗", "That is a black car.", "那是一輛黑色的汽車。"]]}
+];
+const SENT3=[
+['What color is it','?','它是什麼顏色？'],["It's a book",'.','它是一本書。'],["It's an eraser",'.','它是一塊橡皮擦。'],
+['This is my school bag','.','這是我的書包。'],['This is a pencil','.','這是一枝鉛筆。'],['That is an eraser','.','那是一塊橡皮擦。'],
+["That's my bag",'!','那是我的包包！'],['I see a rainbow','.','我看到一道彩虹。'],['I lost my bag','.','我的包包不見了。'],
+["It's a red marker",'.','它是一枝紅色彩色筆。'],['How are you','?','你好嗎？'],['How old are you','?','你幾歲？']];
+const GRAM3=[
+["It's ___ book.",['a','an'],'book 開頭是子音，用 a。'],["It's ___ eraser.",['an','a'],'eraser 開頭是母音，用 an。'],
+["It's ___ umbrella.",['an','a'],'umbrella 開頭是母音，用 an。'],["It's ___ ruler.",['a','an'],'ruler 開頭是子音，用 a。'],
+["It's ___ egg.",['an','a'],'egg 開頭是母音，用 an。'],['I see ___ rainbow.',['a','an'],'rainbow 開頭是子音，用 a。'],
+["What's ___?（東西就在手邊）",['this','that'],'靠近自己的東西用 this。'],["What's ___?（東西在遠處）",['that','this'],'離自己遠的東西用 that。'],
+["What ___ is it? It's blue.",['color','book'],'回答是顏色，所以問 What color。'],['What color ___ it?',['is','are'],'it 是一個東西，用 is。'],
+["What's this? ___ a pen.",["It's","I'm"],'說東西用 It’s，I’m 是說自己。'],
+['Good ___, Teacher.（早上七點）',['morning','afternoon'],'早上說 Good morning.'],['Good ___, Teacher.（下午四點）',['afternoon','morning'],'下午說 Good afternoon.'],
+['How are you___',['?','.','!'],'這是問句，用問號。'],["What's that___",['?','.','!'],'這是問句，用問號。'],
+['Good job___',['!','?'],'稱讚別人，用驚嘆號。'],["It's blue___",['.','?'],'一般的句子，用句號。']];
+const COLORS={red:'#e02b20',blue:'#1f62d6',green:'#1f9a48',yellow:'#ffd91a',black:'#1c1c1c',white:'#ffffff',pink:'#ff9ec2',brown:'#8a5228'};
+const GOODS=[['🍔','the hamburger',0],['🌭','the hot dog',0],['🥪','the sandwich',0],['🍪','the cookies',1],['🥚','the eggs',1],['🍓','the strawberries',1]];
+const PRICES=[13,14,15,16,17,18,19,20,25,30,35,40,45,50,55,60,65,70,80,90,100,115,120,150];
+
+const GAP=[1,1,3,7,14,30],TOP=5;
+const build=L=>{const W={};L.forEach(l=>l.words=l.words.map(([en,zh,pic,ex,exz])=>{const w=W[en]=W[en]||{en,zh,pic,ex,exz,rec:1};w.rec=w.rec&&l.rec?1:0;if(!('age' in w))w.age=l.age?1:0;return w}));return Object.values(W)};
+const GRADES={3:{L:LES3,all:build(LES3),sent:SENT3,gram:GRAM3,news:[5,3],max:10,key:'english-market-g3',name:'三年級'},
+ 6:{L:LES6,all:build(LES6),sent:SENT6,gram:GRAM6,news:[8,5],max:15,key:'english-market-g6',name:'六年級'}};
+const app=document.getElementById('app'),EMPTY=()=>({w:{},days:{},fresh:{},stars:0});
+let sec=0; /* 0 學校單字，1 同齡必背 */
+const secL=()=>LESSONS.filter(l=>(l.age||0)===sec),pool=()=>ALL.filter(w=>w.age===sec),fk=a=>day()+(a?'+':'');
+let grade=6,G,LESSONS,ALL,KEY,S,les;
+function setGrade(g){
+ grade=g;G=GRADES[g];document.documentElement.dataset.g=g;LESSONS=G.L;ALL=G.all;KEY=G.key;sec=0;les=LESSONS[0].id;S=EMPTY();
+ try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));localStorage.setItem('english-market-grade',g)}catch(e){}
+}
+try{if(localStorage.getItem('english-market-grade')==='3')grade=3}catch(e){}
+setGrade(grade);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const box=w=>S.w[w.en]?S.w[w.en].b:0;
+const rec=w=>S.w[w.en]||(S.w[w.en]={b:0,due:day(),no:0});
+
+/* 發音 */
+let voice=null;
+const pick=()=>{if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang));voice=v.find(x=>/samantha|google us|aria|jenny/i.test(x.name))||v[0]||null};
+pick();if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',pick);
+const speak=(t,r=.9)=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/Poke/g,'Pokay'));u.lang='en-US';if(voice)u.voice=voice;u.rate=r;speechSynthesis.speak(u)};
+const num=n=>{const a='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),t='0 0 twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+ return n<20?a[n]:n<100?t[Math.floor(n/10)]+(n%10?'-'+a[n%10]:''):a[Math.floor(n/100)]+' hundred'+(n%100?' and '+num(n%100):'')};
+
+/* 首頁 */
+let Q=null,cur=null,wipe=false;
+const due=()=>pool().filter(w=>S.w[w.en]&&S.w[w.en].due<=day()).slice(0,G.max);
+const fresh=()=>pool().filter(w=>!S.w[w.en]).slice(0,Math.max(0,G.news[sec]-(S.fresh[fk(sec)]||0)));
+const streak=()=>{let n=0,i=S.days[day()]?0:-1;while(S.days[day(i)]){n++;i--}return n};
+const who=document.getElementById('who');
+const stat=()=>{who.innerHTML=[3,6].map(g=>`<button data-a="grade" data-v="${g}" aria-pressed="${g===grade}">${GRADES[g].name}</button>`).join('');document.getElementById('stat').innerHTML=`<div><b>${S.stars}</b><span>星星</span></div><div><b>${streak()}</b><span>連續天數</span></div><div><b>${pool().filter(w=>box(w)>=3).length}/${pool().length}</b><span>記熟的字</span></div>`};
+const hard=(p=pool())=>p.filter(w=>S.w[w.en]&&S.w[w.en].no>0&&box(w)<4).sort((a,b)=>S.w[b.en].no-S.w[a.en].no);
+const MODES={card:['單字卡','看圖、聽發音、讀例句'],listen:['聽力','聽英文，選中文'],pick:['看圖選字','看中文，選英文'],snd:['聽音找字母','聽發音，補上缺的字母'],easy:['拼字','看中文，拼英文'],dict:['聽寫','只聽發音拼出來'],
+ sent:['句子重組','把單字排成句子'],gram:['文法選擇',()=>grade===3?'a、an、this、that、標點':'many、much、do、does'],price:['聽價錢','分清楚 fifteen 和 fifty'],color:['聽顏色','聽英文，點出顏色']};
+const modes=a=>a.map(m=>{const [n,d]=MODES[m];return `<button data-a="go" data-v="${m}"><b>${n}</b><span>${typeof d==='function'?d():d}</span></button>`}).join('');
+function home(){
+ Q=cur=null;stat();who.hidden=false;
+ const d=due().length,f=fresh().length,h=hard().length,L=LESSONS.find(l=>l.id===les);
+ app.innerHTML=`<div class="secs">${[['學校單字','課本裡的字'],['同齡必背',grade===3?'中年級常用字':'高年級常用字']].map(([a,b],i)=>`<button data-a="sec" data-v="${i}" aria-pressed="${i===sec}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>
+ <section class="today"><div><h2>${d+f?(sec?'今日任務：同齡必背':'今日任務：學校單字'):'今天的任務完成了'}</h2><p>${d+f?`新字 ${f} 個，複習 ${d} 個`:'明天再來複習，或挑下面的練習多練一點'}</p></div>${d+f?'<button class="big" data-a="today">開始練習</button>':''}</section>
+ <div class="tabs">${secL().map(l=>`<button data-a="les" data-v="${l.id}" aria-pressed="${l.id===les}">${l.name}</button>`).join('')}</div>
+ <div class="shelf">${L.words.map(w=>`<button data-a="say" data-v="${w.en}">${w.pic?`<i>${w.pic}</i><b>${w.en}</b>`:`<span class="tag">${w.en}</span>`}${kk(w)}<small>${w.zh}</small><span class="pips" aria-label="熟練度 ${box(w)}/5">${[1,2,3,4,5].map(i=>`<s class="${box(w)>=i?'on':''}"></s>`).join('')}</span></button>`).join('')}</div>
+ <section class="sec"><h2>練這一組的單字</h2><div class="modes">
+ ${modes(L.rec?['card','listen',...(L.snd?['snd']:[]),'pick','easy']:['card','listen','easy','dict'])}</div></section>
+ ${sec?'':`<section class="sec"><h2>句型與文法</h2><div class="modes">${modes(['sent','gram',grade===3?'color':'price'])}</div></section>`}
+ <section class="sec acts" style="justify-content:flex-start">${h?`<button class="plain" data-a="go" data-v="hard">練常錯字（${h}）</button>`:''}<button class="plain" data-a="record">家長看紀錄</button></section>`;
+}
+
+/* 出題 */
+const start=(items,srs)=>{Q={list:items,i:0,srs,miss:{},ok:0,tot:0};show()};
+function today(){
+ const n=fresh(),r=due(),first=[],later=[];
+ mix(r).forEach(w=>{const b=box(w);if(b===0)first.push({t:'listen',w});later.push({t:w.rec?(b%2?'listen':'pick'):grade===3?(b<3?'easy':'spell'):b<2?'easy':b===2?'spell':'dict',w})});
+ for(let i=0;i<n.length;i+=4){const g=n.slice(i,i+4);g.forEach(w=>first.push({t:'card',w}));mix(g).forEach(w=>first.push({t:'listen',w}))}
+ start([...first,...mix([...later,...n.map(w=>({t:w.rec?'pick':'easy',w}))])],true);
+}
+function go(m){
+ const ws=LESSONS.find(l=>l.id===les).words;
+ if(m==='sent')return start(mix(G.sent).slice(0,8).map(s=>({t:m,s})));
+ if(m==='gram')return start(mix(G.gram).slice(0,10).map(g=>({t:m,g})));
+ if(m==='color')return start(mix(Object.keys(COLORS)).map(c=>({t:m,c})));
+ if(m==='price')return start(mix(PRICES).slice(0,8).map(n=>({t:m,n,g:mix(GOODS)[0]})));
+ if(m==='hard')return start(hard().slice(0,12).map(w=>({t:w.rec?'pick':'easy',w})));
+ start((m==='card'?ws:mix(ws)).map(w=>({t:m,w})));
+}
+const others=w=>mix(ALL.filter(x=>x!==w&&x.age===w.age&&x.zh!==w.zh)).slice(0,3);
+const sayBtns='<div class="say"><button data-a="play">再聽一次</button><button data-a="slow">慢慢唸</button></div>';
+const opts=(a,right)=>`<div class="opts">${mix(a).map(o=>`<button data-a="opt" data-ok="${o===right?1:''}">${o}</button>`).join('')}</div>`;
+function show(){
+ if(Q.i>=Q.list.length)return done();
+ const q=cur=Q.list[Q.i],w=q.w;q.end=false;let h='';
+ if(q.t==='card'){q.say=w.en;h=`<div class="pic">${w.pic}</div><p class="word">${w.en}</p>${kk(w)}<p class="zh">${w.zh}</p>${sayBtns}<p class="ex">${w.ex}<small>${w.exz}</small></p><div class="acts"><button class="plain" data-a="ex">唸例句</button><button class="big" data-a="next">下一個</button></div>`}
+ if(q.t==='listen'){q.say=w.en;const o=[w.zh,...others(w).map(x=>x.zh)];h=`<p class="ask">聽發音，選出正確的意思</p>${sayBtns}${opts(o,w.zh)}`}
+ if(q.t==='pick'){const o=[w.en,...others(w).map(x=>x.en)];h=`<p class="ask">選出正確的英文</p><div class="pic">${w.pic}</div><p class="zh">${w.zh}</p>${opts(o,w.en)}`}
+ if(q.t==='snd'){q.say=w.en;const k=/x$/.test(w.en)?w.en.length-1:0,c=w.en[k];h=`<p class="ask">聽發音，選出缺少的字母</p><div class="pic">${w.pic}</div><p class="word">${w.en.slice(0,k)}＿${w.en.slice(k+1)}</p>${sayBtns}${opts([c,...mix([...'pqrstuvwxyz'].filter(x=>x!==c)).slice(0,3)],c)}`}
+ if(q.t==='color'){q.say="What color is it? It's "+q.c+'.';h=`<p class="ask">聽一聽，點出正確的顏色</p>${sayBtns}<div class="opts sw">${mix([q.c,...mix(Object.keys(COLORS).filter(x=>x!==q.c)).slice(0,3)]).map((c,i)=>`<button data-a="opt" data-ok="${c===q.c?1:''}" style="background:${COLORS[c]}" aria-label="色塊 ${i+1}"></button>`).join('')}</div>`}
+ if(['easy','spell','dict'].includes(q.t)){
+  q.say=q.t==='dict'?w.en:'';q.in='';q.hint=false;q.need=w.en.replace(/[^a-z]/gi,'').toLowerCase();
+  q.keys=q.t==='easy'?new Set([...q.need,...mix([...'abcdefghijklmnoprstuwy'].filter(c=>!q.need.includes(c))).slice(0,grade===3?0:4)]):null;
+  h=`<p class="ask">${q.t==='dict'?'聽發音，拼出單字':'拼出這個單字'}</p>${q.t==='dict'?sayBtns:`<div class="pic">${w.pic}</div><p class="zh">${w.zh}</p>`}<div class="slots" id="slots"></div><div class="keys" id="keys">${['qwertyuiop','asdfghjkl','zxcvbnm'].map(r=>`<div>${[...r].map(c=>`<button data-a="key" data-v="${c}" ${q.keys&&!q.keys.has(c)?'disabled':''}>${c}</button>`).join('')}</div>`).join('')}</div><div class="acts" id="acts"><button class="plain" data-a="back">刪除</button><button class="plain" data-a="hint">提示一個字母</button><button class="big" data-a="check">檢查</button></div>`}
+ if(q.t==='sent'){q.words=q.s[0].split(' ');do q.bank=mix(q.words.map((x,i)=>i));while(q.bank.every((x,i)=>x===i));q.put=[];h=`<p class="ask">按順序點單字，排成句子</p><p class="zh">${q.s[2]}</p><div class="line" id="line"></div><div class="bank" id="bank"></div><div class="acts" id="acts"><button class="big" data-a="check">檢查</button></div>`}
+ if(q.t==='gram')h=`<p class="ask">選出正確的答案</p><p class="word" style="font-size:clamp(24px,5vw,34px);margin-top:12px">${q.g[0].replace('___','＿＿＿')}</p>${opts(q.g[1],q.g[1][0])}`;
+ if(q.t==='price'){const [p,n,pl]=q.g,twin=q.n<20&&q.n>12?(q.n-10)*10:q.n%10===0&&q.n>=30&&q.n<=90?q.n/10+10:q.n+10;q.txt=`How much ${pl?'are':'is'} ${n}? ${pl?"They're":"It's"} ${num(q.n)} dollars.`;q.say=q.txt;
+  const o=new Set([q.n,twin]);mix(PRICES).forEach(x=>o.size<4&&o.add(x));h=`<p class="ask">聽一聽，多少錢？</p><div class="pic">${p}</div>${sayBtns}${opts([...o].map(x=>'NT$'+x),'NT$'+q.n)}`}
+ app.innerHTML=`<div class="bar"><button class="plain" data-a="home">離開</button><div class="track"><div style="width:${Q.i/Q.list.length*100}%"></div></div><b>${Q.i+1}/${Q.list.length}</b></div><section class="card">${h}<div id="fb" aria-live="polite"></div></section>`;
+ who.hidden=true;scrollTo(0,0);if(q.need)slots();if(q.t==='sent')tiles();if(q.say)speak(q.say);
+}
+function slots(mark){let k=0;document.getElementById('slots').innerHTML=[...cur.w.en].map(c=>{if(!/[a-z]/i.test(c))return `<span class="gap">${/[-']/.test(c)?c:''}</span>`;const x=cur.in[k]||'',r=mark?(x===cur.need[k]?'good':'bad'):'';k++;return `<span class="${r}">${x}</span>`}).join('')}
+function tiles(){const b=(i,a)=>`<button data-a="${a}" data-v="${i}">${cur.words[i]}</button>`;
+ document.getElementById('line').innerHTML=cur.put.map(i=>b(i,'take')).join('')+`<b style="font-size:24px">${cur.s[1]}</b>`;
+ document.getElementById('bank').innerHTML=cur.bank.filter(i=>!cur.put.includes(i)).map(i=>b(i,'put')).join('')}
+function judge(ok){
+ const q=cur;if(q.end)return;q.end=true;const w=q.w;
+ S.days[day()]=(S.days[day()]||0)+1;
+ if(!q.again){Q.tot++;if(ok){Q.ok++;S.stars++}}
+ if(!ok){if(w){Q.miss[w.en]=1;if(!q.again){const seen=S.w[w.en];if(seen){seen.no++;if(!Q.srs)seen.due=day()}}}
+  Q.list.push(Object.assign({},q,{again:true}))}
+ if(Q.srs&&w&&!Q.list.slice(Q.i+1).some(x=>x.w===w)){ /* 這個字今天練完，排下次複習 */
+  const isNew=!S.w[w.en],r=rec(w);if(isNew)S.fresh[fk(w.age)]=(S.fresh[fk(w.age)]||0)+1;
+  if(Q.miss[w.en]){if(isNew)r.no++;r.b=Math.max(1,Math.min(r.b,2)-1)}else r.b=Math.min(TOP,r.b+1);
+  r.due=day(GAP[r.b])}
+ save();stat();
+ let t='',s='';
+ if(w){t=`<b>${w.en}</b>　${kk(w)}　${w.zh}<p class="ex">${w.ex}<small>${w.exz}</small></p>`;s=w.en}
+ if(q.t==='sent'){s=q.s[0];t=`<b>${s}${q.s[1]}</b>`}
+ if(q.t==='gram'){s=q.g[0].replace('___',q.g[1][0]);t=`<b>${s}</b><p>${q.g[2]}</p>`;s=s.replace(/（.*?）/g,'')}
+ if(q.t==='color'){t=`<b>It's ${q.c}.</b>`;s=q.c}
+ if(q.t==='price')t=`<b>${q.txt}</b>`;
+ document.querySelectorAll('.keys,#acts').forEach(e=>e.style.display='none');
+ const f=document.getElementById('fb');f.innerHTML=`<div class="fb ${ok?'y':''}"><h2>${ok?'答對了！':'再記一次，等一下會再考'}</h2>${t}<div><button class="big" data-a="next">下一題</button></div></div>`;
+ f.scrollIntoView({block:'nearest'});if(s)speak(s);
+}
+function check(){
+ if(cur.end)return;
+ if(cur.need){if(cur.in.length<cur.need.length)return;const ok=cur.in===cur.need;slots(true);return judge(ok&&!cur.hint)}
+ if(cur.t==='sent'&&cur.put.length===cur.words.length)judge(cur.put.map(i=>cur.words[i]).join(' ')===cur.s[0]);
+}
+const key=c=>{if(cur&&cur.need&&!cur.end&&cur.in.length<cur.need.length){cur.in+=c;slots()}};
+const back=()=>{if(cur&&cur.need&&!cur.end){cur.in=cur.in.slice(0,-1);slots()}};
+const next=()=>{Q.i++;show()};
+function done(){
+ const m=Object.keys(Q.miss),c=Q.tot;stat();cur=null;
+ app.innerHTML=`<section class="card done"><div class="pic">🧺</div><p class="word">${c?`答對 ${Q.ok} / ${c}`:'看完了！'}</p><p>${c?(m.length?'這些字還要再練：<b>'+m.join('、')+'</b>':'全部一次答對，太棒了！'):'接著試試聽力或拼字'}</p><div class="acts"><button class="big" data-a="home">回到市場</button></div></section>`;scrollTo(0,0)}
+function record(){
+ const d=[-6,-5,-4,-3,-2,-1,0].map(i=>[day(i).slice(5).replace('-','/'),S.days[day(i)]||0]),mx=Math.max(10,...d.map(x=>x[1])),h=hard(ALL).slice(0,15);
+ app.innerHTML=`<div class="bar"><button class="plain" data-a="home">返回</button><h2>${G.name}的學習紀錄</h2></div>
+ <h2>最近七天答題數</h2><div class="days">${d.map(x=>`<div><b>${x[1]}</b><i style="height:${x[1]/mx*70}%"></i>${x[0]}</div>`).join('')}</div>
+ ${['學校單字進度','同齡必背進度'].map((t,k)=>`<section class="sec"><h2>${t}</h2><div class="rows">${LESSONS.filter(l=>(l.age||0)===k).map(l=>`<p><b>${l.name}</b><span>學過 ${l.words.filter(w=>S.w[w.en]).length}，記熟 ${l.words.filter(w=>box(w)>=3).length}，共 ${l.words.length}</span></p>`).join('')}</div></section>`).join('')}
+ <section class="sec"><h2>常錯字</h2><div class="rows">${h.length?h.map(w=>`<p><b>${w.en}　${kk(w)}</b><span>${w.zh}，錯 ${S.w[w.en].no} 次</span></p>`).join(''):'<p>目前沒有</p>'}</div></section>
+ <section class="sec"><p>紀錄只存在這台裝置的瀏覽器裡。</p><button class="plain" data-a="wipe" style="margin-top:8px">清除${G.name}的紀錄</button></section>`;scrollTo(0,0)}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a!=='wipe')wipe=false;
+ if(a==='home')home();else if(a==='grade'){setGrade(+v);home()}else if(a==='sec'){sec=+v;les=secL()[0].id;home()}else if(a==='today')today();else if(a==='go')go(v);else if(a==='record')record();
+ else if(a==='les'){les=v;home()}else if(a==='say')speak(v);
+ else if(a==='play')speak(cur.say);else if(a==='slow')speak(cur.say,.5);else if(a==='ex')speak(cur.w.ex);
+ else if(a==='next')next();else if(a==='check')check();else if(a==='key')key(v);else if(a==='back')back();
+ else if(a==='hint'){let k=0;while(k<cur.in.length&&cur.in[k]===cur.need[k])k++;if(k<cur.need.length){cur.in=cur.need.slice(0,k+1);cur.hint=true;slots()}}
+ else if(a==='put'&&!cur.end){cur.put.push(+v);tiles()}else if(a==='take'&&!cur.end){cur.put=cur.put.filter(i=>i!==+v);tiles()}
+ else if(a==='opt'&&!cur.end){document.querySelectorAll('.opts button').forEach(o=>{if(o.dataset.ok)o.classList.add('good')});const ok=!!b.dataset.ok;if(!ok)b.classList.add('bad');judge(ok)}
+ else if(a==='wipe'){if(!wipe){wipe=true;b.textContent='確定清除？再按一次'}else{S=EMPTY();save();home()}}
+});
+document.addEventListener('keydown',e=>{
+ if(!cur||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='Enter'){if(e.target.closest&&e.target.closest('[data-a]')&&!cur.need)return;e.preventDefault();cur.end||cur.t==='card'?next():check()}
+ else if(e.key==='Backspace')back();else if(/^[a-z]$/i.test(e.key))key(e.key.toLowerCase());
+});
+home();
+}
+</script>
+</body>
+</html>
